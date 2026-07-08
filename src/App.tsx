@@ -5,6 +5,7 @@ import "./App.css";
 import { Popover } from "./components/Popover";
 import { SearchModal } from "./components/SearchModal";
 import {
+  BrandMark,
   IconHistory,
   IconMoon,
   IconSearch,
@@ -256,7 +257,7 @@ function App() {
     >
       <header className="topbar">
         <button type="button" className="brand" onClick={() => switchMode("home")} title="返回首页">
-          <div className="brand-mark mono">PK</div>
+          <BrandMark className="brand-mark" />
           <div>
             <strong>PentKit</strong>
             <span>渗透工具箱 · 本地安全研究</span>

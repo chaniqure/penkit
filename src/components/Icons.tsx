@@ -1,5 +1,39 @@
 type IconProps = { className?: string };
 
+export function BrandMark({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 1024 1024" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="brand-bg" x1="0.5" y1="0" x2="0.5" y2="1">
+          <stop offset="0%" stopColor="#141c26" />
+          <stop offset="100%" stopColor="#080c10" />
+        </linearGradient>
+        <linearGradient id="brand-shield" x1="0.5" y1="0" x2="0.5" y2="1">
+          <stop offset="0%" stopColor="#4ade80" />
+          <stop offset="55%" stopColor="#22c55e" />
+          <stop offset="100%" stopColor="#15803d" />
+        </linearGradient>
+        <linearGradient id="brand-shine" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="1024" height="1024" rx="228" fill="url(#brand-bg)" />
+      <path
+        d="M512 196 C512 196 748 300 748 300 V536 C748 724 512 828 512 828 C512 828 276 724 276 536 V300 C276 300 512 196 512 196 Z"
+        fill="url(#brand-shield)"
+      />
+      <path
+        d="M512 196 C512 196 748 300 748 300 V536 C748 724 512 828 512 828 C512 828 276 724 276 536 V300 C276 300 512 196 512 196 Z"
+        fill="url(#brand-shine)"
+      />
+      <path d="M404 468 L596 512 L404 556 Z" fill="#041008" />
+      <rect x="616" y="488" width="72" height="16" rx="8" fill="#041008" opacity="0.55" />
+      <rect x="616" y="520" width="40" height="16" rx="8" fill="#041008" opacity="0.35" />
+    </svg>
+  );
+}
+
 export function IconDev({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
