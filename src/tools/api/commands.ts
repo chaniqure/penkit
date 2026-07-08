@@ -26,6 +26,16 @@ export type RsaKeyPair = {
   private_key: string;
 };
 
+export type UpdateCheckResult = {
+  current_version: string;
+  latest_version: string | null;
+  has_update: boolean;
+  release_url: string | null;
+  release_notes: string | null;
+  published_at: string | null;
+  error: string | null;
+};
+
 export const api = {
   base64Encode: (input: string) => cmd<string>("base64_encode", { input }),
   base64Decode: (input: string) => cmd<string>("base64_decode", { input }),
@@ -171,4 +181,7 @@ export const api = {
 
   toolFindPath: (paths: string[]) => cmd<string | null>("tool_find_path", { paths }),
   toolLaunch: (paths: string[], command: string | null) => cmd<string>("tool_launch", { paths, command }),
+
+  appVersion: () => cmd<string>("app_version"),
+  checkUpdate: () => cmd<UpdateCheckResult>("check_update"),
 };

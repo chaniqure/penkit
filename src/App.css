@@ -515,6 +515,54 @@ button {
   color: var(--text-primary);
 }
 
+.popover-action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.popover-action.accent {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.popover-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 6px 8px;
+}
+
+.popover-version {
+  padding: 4px 10px 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.popover-version .mono {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.popover-update-result {
+  padding: 4px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.popover-update-result .update-msg {
+  font-size: 11px;
+  color: var(--text-secondary);
+  padding: 0 2px;
+}
+
+.popover-update-result .update-msg.error {
+  color: var(--danger, #ef4444);
+}
+
+.popover-update-result.has-update .update-msg {
+  color: var(--accent);
+}
+
 .badge.subtle {
   background: transparent;
 }
@@ -1544,6 +1592,7 @@ button {
   border-radius: var(--radius-sm);
   background: var(--bg-elevated);
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .wiki-cat.expanded {

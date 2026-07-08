@@ -14,6 +14,7 @@ mod security;
 mod shiro;
 mod sm;
 mod text;
+mod update;
 mod utils;
 
 use crypto::{
@@ -64,6 +65,7 @@ use text::{
     extract_iocs, json_format, json_minify, json_validate, regex_test, text_deduplicate_lines,
     text_diff, text_sort_lines, text_stats, text_transform, xml_validate,
 };
+use update::{app_version, check_update};
 use utils::{
     current_timestamp, datetime_to_timestamp, jwt_decode, radix_convert, timestamp_to_datetime,
     uuid_generate,
@@ -105,6 +107,7 @@ pub fn run() {
             java_unicode_encode, java_charcode_build, java_serial_detect, java_gadget_hints,
             log4j_payload_build,
             tool_find_path, tool_launch,
+            app_version, check_update,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

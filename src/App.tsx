@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { getVersion } from "@tauri-apps/api/app";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import "./App.css";
 import { Popover } from "./components/Popover";
 import { SearchModal } from "./components/SearchModal";
@@ -37,6 +39,7 @@ import {
   renderModuleView,
   type ToolDef,
 } from "./tools";
+import { api, type UpdateCheckResult } from "./tools/api/commands";
 
 function App() {
   const [theme, setTheme] = usePersistedState<"light" | "dark">("dt-theme", "dark");
@@ -58,12 +61,40 @@ function App() {
   const [favOpen, setFavOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sidebarSearch, setSidebarSearch] = useState("");
+  const [appVersion, setAppVersion] = useState<string | null>(null);
+  const [updateChecking, setUpdateChecking] = useState(false);
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
 
   useEffect(() => {
     if (localStorage.getItem("dt-app-mode-migrated")) return;
     setAppMode(modeFromToolId(activeToolId));
     localStorage.setItem("dt-app-mode-migrated", "1");
   }, [activeToolId, setAppMode]);
+
+  useEffect(() => {
+    getVersion().then(setAppVersion).catch(() => setAppVersion(null));
+  }, []);
+
+  const handleCheckUpdate = useCallback(async () => {
+    setUpdateChecking(true);
+    setUpdateResult(null);
+    try {
+      const result = await api.checkUpdate();
+      setUpdateResult(result);
+    } catch (error) {
+      setUpdateResult({
+        current_version: appVersion ?? "unknown",
+        latest_version: null,
+        has_update: false,
+        release_url: null,
+        release_notes: null,
+        published_at: null,
+        error: String(error),
+      });
+    } finally {
+      setUpdateChecking(false);
+    }
+  }, [appVersion]);
 
   const activeTool = getTool(activeToolId) ?? getTool(DEFAULT_TOOLS_TOOL_ID)!;
   const displayTool = useMemo(() => {
@@ -357,6 +388,45 @@ function App() {
             <button type="button" className="popover-action" onClick={() => setRecent([])}>
               清空最近使用记录
             </button>
+
+            <div className="popover-divider" />
+
+            <div className="popover-title">关于</div>
+            <div className="popover-version">
+              当前版本 <span className="mono">v{appVersion ?? "…"}</span>
+            </div>
+            <button
+              type="button"
+              className="popover-action"
+              disabled={updateChecking}
+              onClick={handleCheckUpdate}
+            >
+              {updateChecking ? "检查中…" : "检查更新"}
+            </button>
+            {updateResult && (
+              <div className={`popover-update-result${updateResult.has_update ? " has-update" : ""}`}>
+                {updateResult.error ? (
+                  <span className="update-msg error">{updateResult.error}</span>
+                ) : updateResult.has_update ? (
+                  <>
+                    <span className="update-msg">
+                      发现新版本 <strong className="mono">{updateResult.latest_version}</strong>
+                    </span>
+                    {updateResult.release_url && (
+                      <button
+                        type="button"
+                        className="popover-action accent"
+                        onClick={() => openUrl(updateResult.release_url!)}
+                      >
+                        前往下载
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <span className="update-msg">已是最新版本</span>
+                )}
+              </div>
+            )}
           </Popover>
 
           <button

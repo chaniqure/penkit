@@ -1,7 +1,7 @@
 {
   "name": "pentkit",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.5.0",
   "description": "PentKit — 渗透工具箱 · Local pentest & security research toolbox",
   "type": "module",
   "scripts": {

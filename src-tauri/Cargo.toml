@@ -47,3 +47,4 @@ regex = "1"
 ipnet = "2"
 x509-parser = "0.16"
 roxmltree = "0.20"
+ureq = { version = "2", features = ["json"] }
