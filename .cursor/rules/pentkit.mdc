@@ -1,0 +1,89 @@
+---
+description: PentKit project overview — architecture, directories, and conventions for adding tools
+alwaysApply: true
+---
+
+# PentKit · 渗透工具箱
+
+Local pentest & security research toolbox. **Tauri 2 + React 19 + Rust**, macOS ARM native. All computation runs locally via Rust commands — no network upload.
+
+## Architecture
+
+```
+App.tsx (shell: AppMode tabs, mode-specific layout, search, navigate)
+  └─ renderModuleView(moduleId) → src/tools/modules/<module>.tsx
+       └─ api.* from src/tools/api/commands.ts → invoke Rust #[tauri::command]
+```
+
+### Navigation (AppMode)
+
+Top-level modes in `src/navigation/modes.ts`:
+
+| Mode | Content | Sidebar |
+|------|---------|---------|
+| `home` | Dashboard | none |
+| `tools` | Operational tools | workspace rail + accordion groups |
+| `wiki` | Wiki reader | wiki tree only (inside module) |
+| `integrations` | External tool launcher | category sidebar (inside module) |
+
+- Persisted: `dt-app-mode`, `dt-active-tool`, `dt-wiki-article`, `dt-active-groups`
+- Cross-mode navigation: `navigate({ mode?, toolId?, wikiArticleId?, group? })`
+- Wiki / Launcher / Dashboard are **not** tools-mode sidebar groups — they are modes.
+
+### Tools
+
+- **Workspaces** (`dev` | `crypto` | `network` | `security`) — only in **tools** mode rail.
+- **ToolDef** (`src/tools/types.ts`): `id` = `{module}.{tab}`, links module view tab to registry entry.
+- **Registry** (`src/tools/registry.ts`): single `TOOLS[]` source of truth. Use `getGroupedTools(ws, { operationalOnly: true })` for tools sidebar.
+- **Public API** (`src/tools/index.ts`): re-exports types, registry helpers, `api`, `renderModuleView`. Import from `./tools`, not deep paths.
+- **Rust backend** (`src-tauri/src/`): one module file per domain; register commands in `lib.rs` `invoke_handler!`.
+
+## Directory Map
+
+| Path | Purpose |
+|------|---------|
+| `src/App.tsx` | App shell, AppMode routing, persisted nav state |
+| `src/navigation/modes.ts` | `AppMode`, `navigate` target types, mode helpers |
+| `src/tools/types.ts` | `ModuleId`, `ToolDef`, `ModuleViewProps` |
+| `src/tools/registry.ts` | `TOOLS`, workspaces, search |
+| `src/tools/api/commands.ts` | Typed `api` wrapper over `invoke()` |
+| `src/tools/modules/*.tsx` | One React module view per `ModuleId` |
+| `src/tools/modules/index.tsx` | `renderModuleView` switch only — keep thin |
+| `src/components/ui.tsx` | Shared panels (`ModulePanel`, `EncodePanel`, etc.) |
+| `src/data/wiki/` | Wiki DSL: articles in `articles/`, `relatedTools.ts`, aggregated in `index.ts` |
+| `src-tauri/src/*.rs` | Rust command implementations |
+
+## Adding a New Tool
+
+1. **Registry** — add `ToolDef` to `TOOLS` in `registry.ts` (`id`, `module`, `tab`, `group`, `workspace`, `keywords`).
+2. **Module view** — add tab + UI in the matching `src/tools/modules/<module>.tsx` (create file + wire in `modules/index.tsx` if new module).
+3. **Rust** — implement `#[tauri::command]` in `src-tauri/src/<domain>.rs`, register in `lib.rs`.
+4. **API** — add typed method to `api` in `src/tools/api/commands.ts`.
+5. **Types** — extend `ModuleId` in `types.ts` only when adding a new module.
+
+Pure frontend tools (no Rust) skip steps 3–4.
+
+## Wiki
+
+- Mode: `wiki` (not a tools sidebar group). Single registry entry: `wiki.home` (`WIKI_TOOL_ID`).
+- Article data in `src/data/wiki/articles/*.ts`; register in `src/data/wiki/index.ts`.
+- Article selection syncs via `navigate({ mode: "wiki", wikiArticleId })`.
+- Optional tool links: add article id → tool ids in `src/data/wiki/relatedTools.ts`.
+- Search: global `searchAll()` returns tools + wiki articles; wiki results open wiki mode.
+
+## Conventions
+
+- **No** `definitions.ts` — use `src/tools/index.ts` as the barrel export.
+- **No** monolithic `modules.tsx` — one file per module under `src/tools/modules/`.
+- Tool IDs: `{module}.{tab}` (e.g. `encode.b64`, `recon.js`).
+- `FULL_PAGE_MODULES` is legacy; layout is driven by `AppMode` in `App.tsx`.
+- Match existing patterns: `ModulePanel` + `switch` on tab; call `api.*` for backend work.
+
+## Dev Commands
+
+```bash
+npm run tauri dev          # dev with hot reload
+npm run build              # frontend only (tsc + vite)
+npm run tauri build        # production macOS bundle
+cd src-tauri && cargo test # Rust unit tests
+```

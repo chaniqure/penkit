@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <pattern id="hex" width="56" height="48.5" patternUnits="userSpaceOnUse" patternTransform="scale(2)">
+      <path d="M28 0 L56 14 L56 42 L28 56 L0 42 L0 14 Z" fill="none" stroke="#1a2332" stroke-width="1.2"/>
+    </pattern>
+    <linearGradient id="shieldGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00e5c0"/>
+      <stop offset="100%" stop-color="#00a8ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="180" fill="#0d1117"/>
+  <rect width="1024" height="1024" rx="180" fill="url(#hex)" opacity="0.35"/>
+  <g transform="translate(512 512)">
+    <path d="M0 -280 L220 -140 L220 80 C220 220 0 300 0 300 C0 300 -220 220 -220 80 L-220 -140 Z"
+          fill="none" stroke="url(#shieldGlow)" stroke-width="28" stroke-linejoin="round"/>
+    <path d="M-80 20 L-20 -60 L40 20 L-20 20 L-20 100" fill="none" stroke="#39ff14" stroke-width="36"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="60" cy="100" r="14" fill="#39ff14"/>
+    <path d="M-140 -40 L-100 -40 M-140 0 L-80 0 M-140 40 L-110 40" stroke="#00d4aa" stroke-width="8"
+          stroke-linecap="round" opacity="0.5"/>
+    <path d="M100 -40 L140 -40 M80 0 L140 0 M110 40 L140 40" stroke="#00d4aa" stroke-width="8"
+          stroke-linecap="round" opacity="0.5"/>
+  </g>
+</svg>

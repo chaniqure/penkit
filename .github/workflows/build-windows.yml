@@ -1,0 +1,49 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle:
+        description: Windows installer format
+        type: choice
+        default: nsis
+        options:
+          - nsis
+          - msi
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build on Windows
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build Tauri app
+        run: npm run tauri build -- --bundles ${{ inputs.bundle }}
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pentkit-windows-${{ inputs.bundle }}
+          path: |
+            src-tauri/target/release/bundle/${{ inputs.bundle }}/*
+            src-tauri/target/release/pentkit.exe
+          if-no-files-found: error

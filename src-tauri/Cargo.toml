@@ -1,0 +1,49 @@
+[package]
+name = "pentkit"
+version = "0.5.0"
+description = "Local pentest and security research toolbox"
+authors = ["cc"]
+edition = "2021"
+
+[lib]
+name = "pentkit_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+hex = "0.4"
+url = "2"
+urlencoding = "2"
+data-encoding = "2.6"
+md-5 = "0.10"
+md4 = "0.10"
+sha1 = "0.10"
+sha2 = "0.10"
+sha3 = "0.10"
+blake2 = "0.10"
+crc32fast = "1.5"
+hmac = "0.12"
+digest = "0.10"
+sm3 = "0.4"
+sm4 = "0.5"
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc"] }
+ecb = { version = "0.1", features = ["alloc"] }
+aes-gcm = "0.10"
+block-padding = "0.3"
+rsa = { version = "0.9", features = ["sha2"] }
+rand = "0.8"
+pkcs8 = { version = "0.10", features = ["pem"] }
+uuid = { version = "1", features = ["v4"] }
+chrono = "0.4"
+regex = "1"
+ipnet = "2"
+x509-parser = "0.16"
+roxmltree = "0.20"
