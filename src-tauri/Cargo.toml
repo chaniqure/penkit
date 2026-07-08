@@ -1,6 +1,6 @@
 [package]
 name = "pentkit"
-version = "0.5.0"
+version = "0.1.0"
 description = "Local pentest and security research toolbox"
 authors = ["cc"]
 edition = "2021"
